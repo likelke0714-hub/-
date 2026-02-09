@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大同学院 · 内部灵网 (天机终极版)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;600&family=Long+Cang&display=swap" rel="stylesheet">
+    <style>
+        /* ====================
+           🎨 仙侠美学 - 水墨意境
+           ==================== */
+        :root {
+            --bg-ink: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+            --paper-tone: #f4f0e6;
+            --ink-black: #1a1a1a;
+            --ink-gray: #4a4a4a;
+            --vermilion: #b5382e;
+            --indigo: #2c4f54;
+            --bamboo: #5d7a6e;
+            --gold: #cfa85e;
+            --font-title: 'Ma Shan Zheng', cursive;
+            --font-cursive: 'Long Cang', cursive;
+            --font-body: 'Noto Serif SC', serif;
+        }
+
+        body {
+            margin: 0;
+            background-color: #dcd6cb;
+            background-image: var(--bg-ink);
+            font-family: var(--font-body);
+            color: var(--ink-black);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        #image-upload-input { display: none; }
+
+        /* ====================
+           🏮 玄木侧栏
+           ==================== */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #2b221e 0%, #3e322b 100%);
+            height: 100%;
+            flex-shrink: 0;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+            border-right: 2px solid var(--gold);
+            position: relative;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px 20px;
+            text-align: center;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMjAiPjxwYXRoIGQ9Ik0wIDEwIHExMCAxMCAyMCAwIHQyMCAwIDIwIDAgMjAgMCAyMCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjZmE4NWUiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==') bottom center repeat-x;
+        }
+        .sidebar-title {
+            color: var(--gold);
+            font-family: var(--font-title);
+            font-size: 2rem;
+            letter-spacing: 4px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            margin: 0;
+        }
+
+        .sidebar-tabs { display: flex; background: rgba(0,0,0,0.2); }
+        .sidebar-tab {
+            flex: 1; text-align: center; padding: 15px 0; color: #888; cursor: pointer;
+            font-family: var(--font-body); transition: 0.3s; border-bottom: 2px solid transparent;
+        }
+        .sidebar-tab.active { color: #e0e0e0; background: rgba(255,255,255,0.05); border-bottom-color: var(--gold); }
+
+        .list-container { flex: 1; overflow-y: auto; padding: 15px; }
+        .list-container::-webkit-scrollbar { width: 4px; }
+        .list-container::-webkit-scrollbar-thumb { background: #555; }
+
+        /* 分类标签样式 */
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+            padding: 0 5px;
+        }
+        .category-tab {
+            background: rgba(255,255,255,0.1);
+            color: #aaa;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .category-tab:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        .category-tab.active {
+            background: var(--gold);
+            color: #2b221e;
+            border-color: var(--gold);
+        }
+        .category-tab.all {
+            border-color: var(--vermilion);
+        }
+
+        .token {
+            display: flex; align-items: center; padding: 12px; margin-bottom: 10px;
+            border-radius: 4px; cursor: pointer; border: 1px solid transparent; transition: all 0.3s; position: relative;
+        }
+        .token:hover { background: rgba(255,255,255,0.05); border-color: rgba(207, 168, 94, 0.3); }
+        .token.active { background: linear-gradient(90deg, rgba(207, 168, 94, 0.2), transparent); border-left: 3px solid var(--gold); }
+        .token-img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #555; object-fit: cover; margin-right: 15px; background: #333; }
+        .token-text { color: #ccc; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 140px; }
+        .token.active .token-text { color: var(--gold); font-weight: bold; }
+
+        .del-btn-mini {
+            position: absolute; right: 10px; color: #d9534f; font-size: 1.2rem;
+            opacity: 0; transition: 0.2s; z-index: 5;
+        }
+        .token:hover .del-btn-mini { opacity: 1; }
+        .del-btn-mini:hover { transform: scale(1.2); }
+
+        .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .add-btn { width: 100%; padding: 12px; background: transparent; border: 1px dashed var(--gold); color: var(--gold); font-family: var(--font-body); cursor: pointer; transition: 0.3s; }
+        .add-btn:hover { background: rgba(207, 168, 94, 0.1); }
+
+        /* ====================
+           📜 卷轴显示区
+           ==================== */
+        .main-stage {
+            flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; perspective: 1500px;
+        }
+        .scroll-container {
+            width: 100%; max-width: 1100px; height: 90vh; display: flex;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4); transform-style: preserve-3d; 
+            animation: scrollUnfold 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            transform-origin: center center;
+        }
+        
+        @keyframes scrollUnfold {
+            0% { 
+                transform: translateY(150px) rotateX(20deg) scale(0.7); 
+                opacity: 0; 
+            }
+            40% {
+                transform: translateY(-30px) rotateX(8deg) scale(1.08);
+                opacity: 0.7;
+            }
+            70% {
+                transform: translateY(10px) rotateX(2deg) scale(0.98);
+                opacity: 0.9;
+            }
+            100% { 
+                transform: translateY(0) rotateX(0) scale(1); 
+                opacity: 1; 
+            } 
+        }
+
+        .scroll-pole {
+            width: 45px; background: url("data:image/svg+xml,%3Csvg width='20' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3ClinearGradient id='wood' x1='0' x2='100%25'%3E%3Cstop offset='0' stop-color='%232b1d16'/%3E%3Cstop offset='0.5' stop-color='%235d4037'/%3E%3Cstop offset='1' stop-color='%232b1d16'/%3E%3C/linearGradient%3E%3Crect fill='url(%23wood)' width='100%25' height='100%25'/%3E%3C/svg%3E");
+            position: relative; z-index: 5; box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+            animation: poleSwing 1.4s ease-out 0.3s both;
+        }
+        
+        @keyframes poleSwing {
+            0% { transform: translateY(50px) rotate(5deg); opacity: 0; }
+            40% { transform: translateY(-10px) rotate(-3deg); opacity: 0.8; }
+            100% { transform: translateY(0) rotate(0); opacity: 1; }
+        }
+        
+        .scroll-pole::before, .scroll-pole::after {
+            content: ''; position: absolute; left: -5px; width: 55px; height: 35px; background: #231610; border-top: 2px solid #8d6e63; border-radius: 4px; box-shadow: 0 5px 10px rgba(0,0,0,0.6);
+        }
+        .scroll-pole::before { top: -20px; } .scroll-pole::after { bottom: -20px; }
+
+        .scroll-paper {
+            flex: 1; background: var(--paper-tone);
+            background-image: var(--bg-ink), linear-gradient(to bottom, transparent 95%, rgba(0,0,0,0.02) 100%);
+            background-size: auto, 100% 24px; padding: 50px 80px; overflow-y: auto; position: relative;
+            animation: paperExpand 1.3s ease-out 0.2s both;
+        }
+        
+        @keyframes paperExpand {
+            0% { 
+                transform: scaleY(0.1) scaleX(0.95); 
+                opacity: 0; 
+                box-shadow: inset 0 0 0 rgba(0,0,0,0);
+            }
+            50% { 
+                transform: scaleY(0.6) scaleX(1.05); 
+                opacity: 0.5;
+                box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            }
+            100% { 
+                transform: scaleY(1) scaleX(1); 
+                opacity: 1; 
+                box-shadow: inset 20px 0 40px rgba(0,0,0,0.1), inset -20px 0 40px rgba(0,0,0,0.1);
+            }
+        }
+        
+        .scroll-paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+
+        /* ====================
+           🎮 悬浮操作台
+           ==================== */
+        .control-dock {
+            position: fixed; bottom: 30px; right: 50px; background: rgba(43, 34, 30, 0.95);
+            padding: 10px 20px; border-radius: 50px; border: 1px solid var(--gold);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 15px; z-index: 100;
+            animation: dockFloat 0.9s ease-out 1.3s both;
+        }
+        
+        @keyframes dockFloat {
+            0% { transform: translateY(80px) scale(0.8); opacity: 0; }
+            60% { transform: translateY(-10px) scale(1.05); opacity: 0.8; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        
+        .dock-btn {
+            background: none; border: none; color: #d1cdc1; font-family: var(--font-body); font-size: 1rem; cursor: pointer;
+            padding: 8px 16px; border-radius: 20px; transition: 0.3s; display: flex; align-items: center; gap: 6px;
+        }
+        .dock-btn:hover { 
+            color: #fff; 
+            background: rgba(255,255,255,0.1); 
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        .dock-btn.active { background: var(--vermilion); color: #fff; box-shadow: 0 4px 10px rgba(181, 56, 46, 0.4); }
+
+        /* ====================
+           📝 内容组件
+           ==================== */
+        .paper-header { 
+            text-align: center; 
+            border-bottom: 3px double var(--ink-black); 
+            padding-bottom: 20px; 
+            margin-bottom: 40px; 
+            position: relative;
+            animation: headerReveal 0.9s ease-out 0.6s both;
+        }
+        
+        @keyframes headerReveal {
+            0% { transform: translateY(-40px) scale(0.95); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        
+        .seal {
+            position: absolute; top: 0; right: 20px; width: 80px; height: 80px; border: 4px solid var(--vermilion); color: var(--vermilion);
+            border-radius: 12px; display: flex; justify-content: center; align-items: center; font-family: var(--font-title); font-size: 1.5rem;
+            transform: rotate(15deg); opacity: 0.8;
+            mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iMC41IiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNuKSIgb3BhY2l0eT0iMC41Ii8+PC9zdmc+");
+            animation: sealRotate 1.2s ease-out 0.9s both;
+        }
+        
+        @keyframes sealRotate {
+            0% { transform: rotate(0deg) scale(0) translateX(50px); opacity: 0; }
+            60% { transform: rotate(30deg) scale(1.2) translateX(-5px); opacity: 0.8; }
+            100% { transform: rotate(15deg) scale(1) translateX(0); opacity: 0.8; }
+        }
+        
+        .main-title { 
+            font-family: var(--font-title); 
+            font-size: 4rem; 
+            margin: 0; 
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            0% { text-shadow: 2px 2px 0 rgba(0,0,0,0.1), 0 0 0px rgba(207, 168, 94, 0); }
+            100% { text-shadow: 2px 2px 0 rgba(0,0,0,0.1), 0 0 15px rgba(207, 168, 94, 0.5); }
+        }
+
+        .nav-menu { 
+            display: flex; 
+            justify-content: center; 
+            gap: 40px; 
+            margin-top: 20px; 
+        }
+        .nav-item {
+            font-family: var(--font-title); 
+            font-size: 1.4rem; 
+            color: #888; 
+            cursor: pointer; 
+            padding-bottom: 5px; 
+            border-bottom: 2px solid transparent; 
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: var(--vermilion);
+            transition: left 0.3s ease;
+        }
+        .nav-item:hover, .nav-item.active { color: var(--vermilion); }
+        .nav-item:hover::after, .nav-item.active::after { left: 0; }
+
+        .tab-content { 
+            display: none; 
+            animation: tabFadeIn 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .tab-content.active { display: block; }
+        
+        @keyframes tabFadeIn { 
+            0% { 
+                opacity: 0; 
+                transform: translateY(20px);
+            } 
+            100% { 
+                opacity: 1; 
+                transform: translateY(0);
+            } 
+        }
+
+        /* 档案页 */
+        .profile-layout { display: grid; grid-template-columns: 350px 1fr; gap: 50px; }
+        .char-portrait {
+            position: relative; padding: 10px; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.15); transform: rotate(-2deg); transition: 0.3s;
+        }
+        .char-portrait:hover { 
+            transform: rotate(0) scale(1.02); 
+            z-index: 5; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .char-img { width: 100%; height: 500px; object-fit: cover; filter: sepia(0.2) contrast(1.1); }
+        .char-name-tag {
+            position: absolute; bottom: 30px; right: -20px; background: var(--vermilion); color: #fff; font-family: var(--font-title); font-size: 2rem;
+            padding: 5px 20px; box-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .info-section h3 {
+            font-family: var(--font-title); font-size: 1.8rem; border-left: 5px solid var(--indigo); padding-left: 15px; color: var(--ink-black); margin-top: 0;
+        }
+        .attr-table { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 40px; margin-bottom: 30px; }
+        .attr-row { border-bottom: 1px dashed #aaa; padding-bottom: 5px; display: flex; }
+        .attr-label { font-weight: bold; color: var(--indigo); width: 80px; }
+        .bio-text { line-height: 2; font-size: 1.1rem; text-align: justify; background: rgba(0,0,0,0.03); padding: 20px; border-radius: 4px; }
+
+        /* 3. 因果图谱 (优化版) */
+        .relation-board {
+            width: 100%; height: 600px; background: radial-gradient(#e6e0d0 10%, transparent 70%);
+            border: 2px dashed #ccc; border-radius: 10px; position: relative; overflow: hidden; margin-top: 20px;
+        }
+        .svg-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+       
+        /* 优化移动灵敏度 - 大幅降低灵敏度 */
+        .r-node {
+            position: absolute; width: 100px; display: flex; flex-direction: column; align-items: center;
+            cursor: grab; z-index: 2; user-select: none;
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), left 0.5s ease, top 0.5s ease;
+        }
+        .r-node:active { cursor: grabbing; z-index: 10; transition: none; }
+        /* 关键修复：允许指针事件，否则无法点击图片上传 */
+        .r-avatar {
+            width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 3px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: 0.3s;
+            pointer-events: auto; /* 必须设为auto，否则click事件穿透 */
+        }
+        .r-node:hover .r-avatar { border-color: var(--vermilion); transform: scale(1.1); }
+        .r-name {
+            background: rgba(255,255,255,0.8); padding: 2px 8px; border-radius: 10px; margin-top: 5px; font-size: 0.9rem; border: 1px solid #ddd;
+            cursor: text; /* 提示可输入 */
+        }
+       
+        /* 关系连线备注样式 */
+        .relation-label {
+            position: absolute; background: rgba(255, 255, 240, 0.9); /* 羊皮纸颜色 */
+            border: 1px solid var(--gold);
+            border-radius: 3px;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            color: var(--indigo);
+            font-family: var(--font-body);
+            z-index: 5;
+            cursor: pointer;
+            max-width: 100px;
+            word-wrap: break-word;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .relation-label:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transform: scale(1.05);
+            z-index: 6;
+        }
+       
+        /* 世界观 & 故事 */
+        .world-entry { 
+            border-left: 3px solid var(--bamboo); 
+            padding-left: 20px; 
+            margin-bottom: 40px;
+            transition: transform 0.3s ease;
+        }
+        .world-entry:hover {
+            transform: translateX(5px);
+        }
+        .entry-title { font-family: var(--font-title); font-size: 1.6rem; color: var(--indigo); }
+        .entry-meta { font-size: 0.9rem; color: #888; margin-bottom: 10px; }
+
+        /* 编辑模式元素 */
+        .edit-only { display: none !important; }
+        body.editing .edit-only { display: block !important; }
+        body.editing .edit-flex { display: flex !important; }
+       
+        body.editing [contenteditable="true"] { 
+            border-bottom: 1px dashed var(--vermilion); 
+            background: rgba(181, 56, 46, 0.05); 
+            transition: background 0.3s ease;
+        }
+        body.editing [contenteditable="true"]:focus {
+            background: rgba(181, 56, 46, 0.1);
+            outline: none;
+        }
+       
+        /* 高亮图片可编辑区域 */
+        body.editing .editable-img {
+            cursor: pointer;
+            outline: 3px solid var(--gold);
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+        body.editing .editable-img:hover { 
+            opacity: 1; 
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(207, 168, 94, 0.3);
+        }
+
+        .delete-btn { 
+            color: #d9534f; 
+            cursor: pointer; 
+            font-size: 0.9rem; 
+            margin-left: 10px; 
+            display: none;
+            transition: transform 0.2s;
+        }
+        .delete-btn:hover {
+            transform: scale(1.2);
+        }
+        body.editing .delete-btn { display: inline; }
+
+        .story-img-container, .event-img-container { margin-top: 10px; }
+        .custom-img { 
+            max-width: 100%; 
+            max-height: 200px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            border: 1px solid #ccc; 
+            display: block;
+            transition: transform 0.3s ease;
+        }
+        .custom-img:hover {
+            transform: scale(1.03);
+        }
+        
+        /* 留影壁图片样式 */
+        .gallery-img-container {
+            position: relative;
+            break-inside: avoid;
+            margin-bottom: 15px;
+            border: 5px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .gallery-img-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .gallery-img-container img {
+            width: 100%;
+            display: block;
+            cursor: pointer;
+            background: #eee;
+            min-height: 100px;
+        }
+        .gallery-img-container .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            border: 1px solid #ddd;
+        }
+        body.editing .gallery-img-container .delete-btn { display: flex; }
+        
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: var(--paper-tone);
+            padding: 30px;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 2px solid var(--gold);
+            animation: modalSlideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes modalSlideIn {
+            0% { transform: translateY(-40px) scale(0.8); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--vermilion);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+        .modal-close:hover {
+            transform: rotate(90deg);
+        }
+        
+        .modal-title {
+            font-family: var(--font-title);
+            font-size: 1.8rem;
+            color: var(--indigo);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--bamboo);
+        }
+        .relation-detail-item {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        .relation-detail-label {
+            font-weight: bold;
+            color: var(--indigo);
+            margin-bottom: 5px;
+        }
+        .relation-detail-text {
+            background: rgba(0,0,0,0.03);
+            padding: 10px;
+            border-radius: 4px;
+            min-height: 60px;
+        }
+        
+        /* 分类选择器样式 */
+        .category-selector {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .category-selector.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .category-options {
+            background: var(--paper-tone);
+            padding: 30px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            border: 2px solid var(--gold);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: modalSlideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .category-options h3 {
+            font-family: var(--font-title);
+            color: var(--indigo);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .category-option {
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .category-option:hover {
+            border-color: var(--gold);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .category-option.selected {
+            border-color: var(--vermilion);
+            background: rgba(181, 56, 46, 0.1);
+            transform: scale(1.05);
+        }
+        
+        /* 分类标签动画 */
+        .category-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 8px;
+            animation: tagPulse 3s infinite;
+        }
+        
+        @keyframes tagPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* 侧边栏动画 */
+        .token {
+            animation: tokenSlideIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+        
+        @keyframes tokenSlideIn {
+            0% { 
+                transform: translateX(-30px); 
+                opacity: 0; 
+            }
+            100% { 
+                transform: translateX(0); 
+                opacity: 1; 
+            }
+        }
+        
+        /* 添加按钮动画 */
+        .add-btn {
+            animation: buttonPulse 4s infinite;
+            transition: all 0.3s ease;
+        }
+        
+        @keyframes buttonPulse {
+            0% { 
+                box-shadow: 0 0 0 0 rgba(207, 168, 94, 0.4); 
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 0 12px rgba(207, 168, 94, 0); 
+                transform: scale(1.02);
+            }
+            100% { 
+                box-shadow: 0 0 0 0 rgba(207, 168, 94, 0); 
+                transform: scale(1);
+            }
+        }
+        
+        /* 加载动画 */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255,255,255,0.1);
+            border-top: 5px solid var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 图片上传通道 -->
+    <input type="file" id="image-upload-input" accept="image/*">
+
+    <!-- 加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 分类选择器 -->
+    <div class="category-selector" id="category-selector">
+        <div class="category-options">
+            <h3>选择条目分类</h3>
+            <div class="category-grid" id="category-grid">
+                <!-- 分类选项会动态生成 -->
+            </div>
+            <div style="text-align: center;">
+                <button class="add-btn" id="confirm-category" style="width: auto;">确认创建</button>
+                <button class="add-btn" onclick="closeCategorySelector()" style="width: auto; margin-left: 10px; background: transparent; color: #888;">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关系详情模态框 -->
+    <div class="modal-overlay" id="relation-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeRelationModal()">×</button>
+            <h3 class="modal-title">关系详情</h3>
+            <div id="relation-modal-content">
+                <!-- 内容由JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 🏮🏮🏮 玄木侧栏 -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">万象谱</h2>
+        </div>
+       
+        <div class="sidebar-tabs">
+            <div class="sidebar-tab active" onclick="switchSidebar('oc')">众生相</div>
+            <div class="sidebar-tab" onclick="switchSidebar('world')">异闻录</div>
+        </div>
+
+        <div class="list-container" id="sidebar-list">
+            <!-- 分类标签会在这里动态生成 -->
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="add-btn" id="add-entry-btn" onclick="showCategorySelector()">+ 新增条目</button>
+        </div>
+    </aside>
+
+    <!-- 📜📜 卷轴显示区 -->
+    <main class="main-stage">
+        <div class="scroll-container">
+            <div class="scroll-pole"></div>
+            <div class="scroll-paper" id="main-content">
+                <div style="text-align:center; padding-top:200px; font-family:var(--font-title); font-size:1.5rem; color:#888;">
+                    正在展开天书...
+                </div>
+            </div>
+            <div class="scroll-pole"></div>
+        </div>
+    </main>
+
+    <!-- 🎮🎮🎮 悬浮操作台 -->
+    <div class="control-dock">
+        <div style="width:10px; height:10px; background:#4caf50; border-radius:50%; box-shadow:0 0 5px #4caf50;" id="status-light"></div>
+        <button class="dock-btn" id="edit-btn" onclick="toggleEdit()">
+            <span>✏️</span> 修订
+        </button>
+        <button class="dock-btn" onclick="hardReset()" style="color:#aaa; font-size:0.8rem;">
+            重置
+        </button>
+    </div>
+
+    <!-- ============================================
+         📦📦 模板库
+         ============================================ -->
+   
+    <!-- 1. 人物模板 (增强版) -->
+    <template id="tpl-oc">
+        <div class="paper-header">
+            <div class="seal">大同<br>仙籍</div>
+            <h1 class="main-title" contenteditable="false">大同学院灵网</h1>
+            <div class="nav-menu">
+                <div class="nav-item active" onclick="switchTab('tab-base', this)">本命档案</div>
+                <div class="nav-item" onclick="switchTab('tab-story', this)">前尘往事</div>
+                <div class="nav-item" onclick="switchTab('tab-relation', this)">因果图谱</div>
+                <div class="nav-item" onclick="switchTab('tab-gallery', this)">留影壁</div>
+                <div class="nav-item" onclick="switchTab('tab-events', this)">同门纪事</div>
+            </div>
+        </div>
+
+        <!-- 档案 (扩展字段) -->
+        <div id="tab-base" class="tab-content active">
+            <div class="profile-layout">
+                <div class="char-portrait">
+                    <img src="" class="char-img editable-img" id="char-avatar" title="点击上传">
+                    <div class="char-name-tag" contenteditable="false" id="bind-name">新角色</div>
+                </div>
+                <div class="info-section">
+                    <h3>基础法相</h3>
+                    <div class="attr-table">
+                        <div class="attr-row"><span class="attr-label">道号：</span><span contenteditable="false">无</span></div>
+                        <div class="attr-row"><span class="attr-label">真名：</span><span contenteditable="false">未知</span></div>
+                        <div class="attr-row"><span class="attr-label">种族：</span><span contenteditable="false">人族</span></div>
+                        <div class="attr-row"><span class="attr-label">骨龄：</span><span contenteditable="false">十六</span></div>
+                        <div class="attr-row"><span class="attr-label">境界：</span><span contenteditable="false">练气期</span></div>
+                        <div class="attr-row"><span class="attr-label">灵根：</span><span contenteditable="false">未知</span></div>
+                        <div class="attr-row"><span class="attr-label">所属：</span><span contenteditable="false">外门</span></div>
+                        <div class="attr-row"><span class="attr-label">职务：</span><span contenteditable="false">无</span></div>
+                    </div>
+                   
+                    <h3>修行秘辛</h3>
+                    <div class="attr-table">
+                        <div class="attr-row"><span class="attr-label">本命法宝：</span><span contenteditable="false">无</span></div>
+                        <div class="attr-row"><span class="attr-label">擅长术法：</span><span contenteditable="false">清洁术</span></div>
+                        <div class="attr-row"><span class="attr-label">居住洞府：</span><span contenteditable="false">丁字号舍</span></div>
+                        <div class="attr-row"><span class="attr-label">口头禅：</span><span contenteditable="false">"..."</span></div>
+                        <div class="attr-row"><span class="attr-label">心魔：</span><span contenteditable="false">未生</span></div>
+                        <div class="attr-row"><span class="attr-label">机缘：</span><span contenteditable="false">平平</span></div>
+                    </div>
+
+                    <h3>生平传记</h3>
+                    <div class="bio-text" contenteditable="false">
+                        [在此处书写人物小传...]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 故事 -->
+        <div id="tab-story" class="tab-content">
+            <div class="edit-only" style="text-align:center; margin-bottom:20px;">
+                <button class="add-btn" style="width:auto; color:var(--ink-black); border-color:var(--ink-black);" onclick="addStoryItem()">+ 提笔忆往昔</button>
+            </div>
+            <div id="story-container">
+                <!-- 故事条目 -->
+            </div>
+        </div>
+
+        <!-- 关系网 (自由连线版) -->
+        <div id="tab-relation" class="tab-content">
+            <div class="edit-only" style="background:rgba(255,255,255,0.8); padding:10px; margin-bottom:10px; border:1px solid #ccc;">
+                <strong>操作指南：</strong> <br>
+                1. 点击按钮添加节点。<br>
+                2. 拖动头像调整位置。<br>
+                3. 点击灰色头像可上传图片，点击名字可修改。<br>
+                4. 按住 <strong>Shift</strong> 键并点击两个节点，即可建立连线。<br>
+                5. 在连线上双击可添加/编辑关系备注。<br>
+                6. 点击关系标签可查看/编辑关系详情和小故事。<br>
+                <button onclick="addNode()">+ 添加人物节点</button>
+            </div>
+            <div class="relation-board" id="relation-board">
+                <svg class="svg-layer" id="relation-svg"></svg>
+                <!-- 节点容器 -->
+            </div>
+        </div>
+
+        <!-- 图册 -->
+        <div id="tab-gallery" class="tab-content">
+            <div class="edit-only" style="text-align:center; margin-bottom:20px;">
+                <button onclick="addGalleryImg()">+ 挂画</button>
+            </div>
+            <div style="column-count:3; column-gap:15px;" id="gallery-container">
+            </div>
+        </div>
+       
+        <!-- 同门纪事 -->
+        <div id="tab-events" class="tab-content">
+             <div class="edit-only" style="text-align:center; margin-bottom:20px;">
+                <button onclick="addEventItem()">+ 记录新事件</button>
+            </div>
+            <div id="events-container"></div>
+        </div>
+    </template>
+
+    <!-- 2. 世界观模板 (增强版，添加分类选择) -->
+    <template id="tpl-world">
+        <div class="paper-header">
+            <div class="seal" style="border-color:var(--indigo); color:var(--indigo);">万象<br>异闻</div>
+            <h1 class="main-title" contenteditable="false" id="bind-world-title">新条目</h1>
+        </div>
+       
+        <div class="world-entry">
+            <div class="entry-meta">
+                <span id="world-category-display" contenteditable="false">分类：地理志</span> |
+                <span contenteditable="false">记录者：天机阁</span>
+            </div>
+            <div class="bio-text" contenteditable="false" style="min-height:400px;">
+                [在此处记录世界观设定、地理风貌、功法秘籍等...]
+            </div>
+            <br>
+            <img src="" class="editable-img" style="width:100%; max-height:300px; object-fit:cover; display:block; background:#ddd;" title="配图区域">
+        </div>
+    </template>
+
+    <!-- ============================================
+         🧠 逻辑核心 (天机终极修复版)
+         ============================================ -->
+    <script>
+        const STORAGE_KEY = 'datong_master_final_v15';
+        let db = { ocs: [], worlds: [] };
+        let appState = { mode: 'oc', currentId: null, editing: false, linkStartNode: null };
+        
+        // 异闻录分类列表
+        const worldCategories = [
+            { id: 'all', name: '全部', color: '#b5382e' },
+            { id: 'geography', name: '地理', color: '#2c4f54' },
+            { id: 'lore', name: '奇闻', color: '#5d7a6e' },
+            { id: 'technique', name: '功法', color: '#cfa85e' },
+            { id: 'organization', name: '宗门', color: '#8d6e63' },
+            { id: 'artifact', name: '法宝', color: '#6a1b9a' },
+            { id: 'creature', name: '灵兽', color: '#2e7d32' },
+            { id: 'history', name: '历史', color: '#1565c0' },
+            { id: 'other', name: '其他', color: '#546e7a' }
+        ];
+        
+        // 当前选中的分类
+        let currentCategory = 'all';
+        // 新条目暂存分类
+        let pendingCategory = 'geography';
+
+        window.onload = () => {
+            // 隐藏加载动画
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 1500);
+            
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                db = parsed;
+                // 迁移旧数据：为异闻录条目添加分类字段
+                if (db.worlds) {
+                    db.worlds.forEach(world => {
+                        if (!world.category) {
+                            world.category = 'geography'; // 默认地理分类
+                        }
+                        // 迁移旧的关系数据格式
+                        if (world.relations && world.relations.lines && !world.relations.lines[0]?.id) {
+                            world.relations.lines = world.relations.lines.map(line => ({
+                                id: 'l' + Date.now() + Math.random(),
+                                from: line.from,
+                                to: line.to,
+                                details: { type: "未知", description: "", story: "" }
+                            }));
+                        }
+                    });
+                }
+                // 迁移OC的关系数据格式
+                if (db.ocs) {
+                    db.ocs.forEach(oc => {
+                        if (oc.relations && oc.relations.lines && oc.relations.lines[0] && !oc.relations.lines[0].id) {
+                            oc.relations.lines = oc.relations.lines.map(line => ({
+                                id: 'l' + Date.now() + Math.random(),
+                                from: line.from,
+                                to: line.to,
+                                details: { type: "未知", description: "", story: "" }
+                            }));
+                        }
+                    });
+                }
+            }
+            
+            if (db.ocs.length === 0) createItem('oc', true);
+            renderSidebar();
+            if (db.ocs.length > 0) loadItem('oc', db.ocs[0].id);
+            
+            // 初始化分类选择器
+            initCategorySelector();
+        };
+
+        // --- 数据操作 ---
+        function createItem(type, silent = false, category = null) {
+            const id = Date.now();
+            const newItem = {
+                id: id,
+                name: type === 'oc' ? "新角色" : "新设定",
+                html: document.getElementById(type === 'oc' ? 'tpl-oc' : 'tpl-world').innerHTML,
+                relations: type === 'oc' ? { nodes: [], lines: [], labels: [] } : null,
+                category: type === 'world' ? (category || 'geography') : null
+            };
+
+            if (type === 'oc') {
+                newItem.relations.nodes.push({id: 'n'+id, x: 300, y: 300, name: '我', avatar: ''});
+                db.ocs.push(newItem);
+            } else {
+                db.worlds.push(newItem);
+            }
+           
+            saveData();
+            if (!silent) {
+                appState.mode = type;
+                renderSidebar();
+                loadItem(type, id);
+            }
+        }
+
+        function deleteItem(type, id) {
+            if (!confirm("确认销毁此档案？")) return;
+            const list = type === 'oc' ? db.ocs : db.worlds;
+            const idx = list.findIndex(i => i.id === id);
+            if (idx > -1) {
+                list.splice(idx, 1);
+                saveData();
+                renderSidebar();
+                if (list.length > 0) loadItem(type, list[0].id);
+                else document.getElementById('main-content').innerHTML = "";
+            }
+        }
+
+        function loadItem(type, id) {
+            if (appState.currentId) saveCurrentPage();
+            appState.mode = type;
+            appState.currentId = id;
+           
+            const list = type === 'oc' ? db.ocs : db.worlds;
+            const item = list.find(i => i.id === id);
+            if (!item) return;
+
+            const content = document.getElementById('main-content');
+            content.innerHTML = item.html;
+
+            const nameTargetId = type === 'oc' ? 'bind-name' : 'bind-world-title';
+            const nameEl = document.getElementById(nameTargetId);
+            if (nameEl) {
+                const observer = new MutationObserver(() => {
+                    item.name = nameEl.innerText;
+                    renderSidebar();
+                });
+                observer.observe(nameEl, {childList: true, subtree: true, characterData: true});
+            }
+
+            if (type === 'oc') {
+                initRelationBoard(item.relations);
+            } else if (type === 'world') {
+                // 更新分类显示
+                const categoryDisplay = document.getElementById('world-category-display');
+                if (categoryDisplay) {
+                    const category = worldCategories.find(c => c.id === item.category) || worldCategories[0];
+                    categoryDisplay.textContent = `分类：${category.name}`;
+                }
+            }
+           
+            // 每次重新加载内容后，必须重新绑定全局图片点击事件，因为DOM被替换了
+            bindGlobalImageClick();
+
+            if (appState.editing) enableEditDOM();
+            else disableEditDOM();
+
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const container = document.getElementById('sidebar-list');
+            container.innerHTML = '';
+            document.querySelectorAll('.sidebar-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.sidebar-tab')[appState.mode === 'oc' ? 0 : 1].classList.add('active');
+
+            // 如果是异闻录模式，显示分类标签
+            if (appState.mode === 'world') {
+                const categoryContainer = document.createElement('div');
+                categoryContainer.className = 'category-tabs';
+                
+                worldCategories.forEach(category => {
+                    if (category.id === 'all') {
+                        const tab = document.createElement('div');
+                        tab.className = `category-tab all ${category.id === currentCategory ? 'active' : ''}`;
+                        tab.textContent = category.name;
+                        tab.style.borderColor = category.color;
+                        if (category.id === currentCategory) {
+                            tab.style.background = category.color;
+                        }
+                        tab.onclick = () => {
+                            currentCategory = category.id;
+                            renderSidebar();
+                        };
+                        categoryContainer.appendChild(tab);
+                    } else {
+                        const tab = document.createElement('div');
+                        tab.className = `category-tab ${category.id === currentCategory ? 'active' : ''}`;
+                        tab.innerHTML = `${category.name} <span style="font-size:0.7rem; opacity:0.8">(${countItemsByCategory(category.id)})</span>`;
+                        tab.style.borderColor = category.color;
+                        if (category.id === currentCategory) {
+                            tab.style.background = category.color;
+                        }
+                        tab.onclick = () => {
+                            currentCategory = category.id;
+                            renderSidebar();
+                        };
+                        categoryContainer.appendChild(tab);
+                    }
+                });
+                
+                container.appendChild(categoryContainer);
+            }
+
+            const list = appState.mode === 'oc' ? db.ocs : db.worlds;
+            
+            // 过滤列表
+            const filteredList = list.filter(item => {
+                if (appState.mode === 'oc') return true;
+                if (currentCategory === 'all') return true;
+                return item.category === currentCategory;
+            });
+
+            if (filteredList.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'token-text';
+                emptyMsg.style.color = '#888';
+                emptyMsg.style.textAlign = 'center';
+                emptyMsg.style.padding = '20px';
+                emptyMsg.textContent = currentCategory === 'all' ? '暂无条目' : '此分类下暂无条目';
+                container.appendChild(emptyMsg);
+            } else {
+                filteredList.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = `token ${item.id === appState.currentId ? 'active' : ''}`;
+                    div.onclick = (e) => {
+                        if(!e.target.classList.contains('del-btn-mini')) loadItem(appState.mode, item.id);
+                    };
+                   
+                    let imgHtml = '';
+                    if (appState.mode === 'oc') {
+                        const match = item.html.match(/id="char-avatar" src="([^"]*)"/);
+                        const src = (match && match[1]) ? match[1] : '';
+                        imgHtml = ``;
+                    } else {
+                        const category = worldCategories.find(c => c.id === item.category) || worldCategories[0];
+                        imgHtml = `<div class="token-img" style="background:${category.color}; display:flex; justify-content:center; align-items:center; color:#fff; font-size:1.2rem;">${category.name.charAt(0)}</div>`;
+                    }
+
+                    div.innerHTML = `${imgHtml}<div class="token-text">${item.name}</div><div class="del-btn-mini" onclick="deleteItem('${appState.mode}', ${item.id})">×</div>`;
+                    
+                    // 为每个条目添加延迟动画
+                    div.style.animationDelay = `${index * 0.05}s`;
+                    
+                    container.appendChild(div);
+                });
+            }
+        }
+        
+        // 统计分类条目数量
+        function countItemsByCategory(categoryId) {
+            if (categoryId === 'all') return db.worlds.length;
+            return db.worlds.filter(item => item.category === categoryId).length;
+        }
+
+        // 初始化分类选择器
+        function initCategorySelector() {
+            const categoryGrid = document.getElementById('category-grid');
+            categoryGrid.innerHTML = '';
+            
+            // 排除"全部"分类
+            worldCategories.filter(cat => cat.id !== 'all').forEach(category => {
+                const option = document.createElement('div');
+                option.className = 'category-option';
+                option.textContent = category.name;
+                option.style.borderColor = category.color;
+                option.style.color = category.color;
+                
+                if (category.id === pendingCategory) {
+                    option.classList.add('selected');
+                }
+                
+                option.onclick = () => {
+                    // 移除其他选项的选中状态
+                    document.querySelectorAll('.category-option').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    // 添加当前选项的选中状态
+                    option.classList.add('selected');
+                    pendingCategory = category.id;
+                };
+                
+                categoryGrid.appendChild(option);
+            });
+            
+            // 确认按钮事件
+            document.getElementById('confirm-category').onclick = () => {
+                closeCategorySelector();
+                createItem(appState.mode, false, pendingCategory);
+            };
+        }
+        
+        function showCategorySelector() {
+            if (appState.mode === 'world') {
+                // 显示分类选择器
+                document.getElementById('category-selector').classList.add('active');
+            } else {
+                // 众生相模式直接创建
+                createItem(appState.mode);
+            }
+        }
+        
+        function closeCategorySelector() {
+            document.getElementById('category-selector').classList.remove('active');
+        }
+
+        // --- 核心修复：关系网交互 ---
+        let relData = null;
+       
+        function initRelationBoard(data) {
+            relData = data;
+            const board = document.getElementById('relation-board');
+            if (!board) return;
+           
+            Array.from(board.children).forEach(c => {
+                if (!c.classList.contains('svg-layer')) c.remove();
+            });
+           
+            data.nodes.forEach(node => createNodeDOM(node, board));
+            drawLines();
+        }
+
+        function createNodeDOM(node, container) {
+            const el = document.createElement('div');
+            el.className = 'r-node';
+            el.id = 'node-' + node.id;
+            el.style.left = node.x + 'px';
+            el.style.top = node.y + 'px';
+            el.innerHTML = `
+                <img src="${node.avatar}" class="r-avatar editable-img" title="点击换图">
+                <div class="r-name" contenteditable="${appState.editing}">${node.name}</div>
+                <div class="delete-btn" onclick="removeNode('${node.id}')">x</div>
+            `;
+           
+            // 优化移动灵敏度：使用平滑拖拽，大幅降低灵敏度
+            el.onmousedown = function(e) {
+                if (!appState.editing) return;
+               
+                if (e.target.classList.contains('r-name')) return;
+
+                let startX = e.clientX;
+                let startY = e.clientY;
+                let isDragging = false;
+                let moveThreshold = 20; // 增加移动阈值，降低灵敏度
+                let lastX = node.x;
+                let lastY = node.y;
+                let moveScale = 0.3; // 进一步降低移动速度的比例因子
+                let animationFrameId = null;
+
+                // Shift连线逻辑
+                if (e.shiftKey) {
+                    handleLinkClick(node.id);
+                    e.preventDefault();
+                    return;
+                }
+
+                e.preventDefault();
+
+                function onMouseMove(event) {
+                    let dx = event.clientX - startX;
+                    let dy = event.clientY - startY;
+                   
+                    if (!isDragging && (Math.abs(dx) > moveThreshold || Math.abs(dy) > moveThreshold)) {
+                        isDragging = true;
+                        el.style.transition = 'none'; // 开始拖拽时取消过渡效果
+                    }
+
+                    if (isDragging) {
+                        // 使用requestAnimationFrame实现平滑动画
+                        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                        
+                        animationFrameId = requestAnimationFrame(() => {
+                            // 使用缓动效果，降低移动速度
+                            const newX = lastX + dx * moveScale;
+                            const newY = lastY + dy * moveScale;
+                            
+                            // 限制在容器内
+                            const boundedX = Math.max(0, Math.min(newX, container.offsetWidth - 100));
+                            const boundedY = Math.max(0, Math.min(newY, container.offsetHeight - 100));
+                            
+                            el.style.left = boundedX + 'px';
+                            el.style.top = boundedY + 'px';
+                            node.x = boundedX;
+                            node.y = boundedY;
+                           
+                            // 更新相关的标签位置
+                            updateRelationLabels();
+                            drawLines();
+                        });
+                    }
+                }
+
+                function onMouseUp(event) {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                   
+                    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                    
+                    // 恢复过渡效果
+                    el.style.transition = 'transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), left 0.5s ease, top 0.5s ease';
+                    
+                    // 如果没有移动，且点击的是图片，触发上传
+                    if (!isDragging && event.target.classList.contains('editable-img')) {
+                        imgTarget = event.target;
+                        document.getElementById('image-upload-input').click();
+                    }
+                    
+                    // 重置拖动状态
+                    isDragging = false;
+                    startX = 0;
+                    startY = 0;
+                    lastX = node.x;
+                    lastY = node.y;
+                }
+
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            };
+
+            el.querySelector('.r-name').addEventListener('input', function() {
+                node.name = this.innerText;
+            });
+
+            container.appendChild(el);
+        }
+
+        function handleLinkClick(nodeId) {
+            if (!appState.linkStartNode) {
+                appState.linkStartNode = nodeId;
+                const nodeEl = document.getElementById('node-' + nodeId);
+                nodeEl.style.border = "2px dashed var(--vermilion)";
+                nodeEl.style.boxShadow = "0 0 10px rgba(181, 56, 46, 0.5)";
+            } else {
+                if (appState.linkStartNode !== nodeId) {
+                    const lineId = 'l' + Date.now();
+                    relData.lines.push({
+                        id: lineId, 
+                        from: appState.linkStartNode, 
+                        to: nodeId,
+                        details: { type: "未知", description: "", story: "" }
+                    });
+                    drawLines();
+                }
+                const startNodeEl = document.getElementById('node-' + appState.linkStartNode);
+                if (startNodeEl) {
+                    startNodeEl.style.border = "none";
+                    startNodeEl.style.boxShadow = "";
+                }
+                appState.linkStartNode = null;
+            }
+        }
+
+        function drawLines() {
+            const svg = document.getElementById('relation-svg');
+            if(!svg) return;
+            svg.innerHTML = '';
+           
+            // 移除旧的标签元素
+            document.querySelectorAll('.relation-label').forEach(el => el.remove());
+           
+            relData.lines.forEach((line, index) => {
+                const n1 = relData.nodes.find(n => n.id === line.from);
+                const n2 = relData.nodes.find(n => n.id === line.to);
+               
+                if (n1 && n2) {
+                    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    l.setAttribute("x1", n1.x + 50); l.setAttribute("y1", n1.y + 50);
+                    l.setAttribute("x2", n2.x + 50); l.setAttribute("y2", n2.y + 50);
+                    l.setAttribute("stroke", "#555");
+                    l.setAttribute("stroke-width", "2");
+                    l.setAttribute("stroke-dasharray", "5,5");
+                    l.style.cursor = "pointer";
+                   
+                    // 为线条添加唯一ID
+                    l.setAttribute("data-line-id", line.id);
+                   
+                    // 双击添加/编辑关系备注
+                    l.addEventListener('dblclick', (e) => {
+                        if (appState.editing) {
+                            editRelationLabel(line.id, n1, n2);
+                        }
+                    });
+                   
+                    l.onclick = () => {
+                        if (appState.editing && confirm("断开此连线？")) {
+                            relData.lines.splice(index, 1);
+                            // 同时移除对应的标签
+                            if (relData.labels) {
+                                relData.labels = relData.labels.filter(lbl => lbl.lineId !== line.id);
+                            }
+                            drawLines();
+                        }
+                    };
+                    svg.appendChild(l);
+                   
+                    // 绘制标签
+                    drawLineLabel(line.id, n1, n2, line.details?.type || "关系");
+                }
+            });
+        }
+
+        function drawLineLabel(lineId, n1, n2, initialText = "关系") {
+            if (!relData.labels) relData.labels = [];
+            
+            const board = document.getElementById('relation-board');
+            const midX = (n1.x + n2.x + 100) / 2;
+            const midY = (n1.y + n2.y + 100) / 2;
+            
+            let label = relData.labels.find(l => l.lineId === lineId);
+            if (!label) {
+                label = {lineId: lineId, text: initialText, x: midX, y: midY};
+                relData.labels.push(label);
+            }
+            
+            const labelEl = document.createElement('div');
+            labelEl.className = 'relation-label';
+            labelEl.style.left = (label.x - 30) + 'px';
+            labelEl.style.top = (label.y - 15) + 'px';
+            labelEl.setAttribute('data-line-id', lineId);
+            labelEl.textContent = label.text;
+            
+            // 点击标签打开关系详情
+            labelEl.onclick = () => {
+                openRelationDetails(lineId);
+            };
+            
+            if (appState.editing) {
+                labelEl.style.cursor = 'move';
+                let isDragging = false;
+                let startX, startY, startLeft, startTop;
+                
+                labelEl.onmousedown = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    if (e.target === labelEl) {
+                        isDragging = true;
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        startLeft = parseInt(labelEl.style.left);
+                        startTop = parseInt(labelEl.style.top);
+                        
+                        function onMouseMove(e) {
+                            if (isDragging) {
+                                const dx = e.clientX - startX;
+                                const dy = e.clientY - startY;
+                                labelEl.style.left = (startLeft + dx) + 'px';
+                                labelEl.style.top = (startTop + dy) + 'px';
+                                label.x = parseInt(labelEl.style.left) + 30;
+                                label.y = parseInt(labelEl.style.top) + 15;
+                            }
+                        }
+                        
+                        function onMouseUp() {
+                            isDragging = false;
+                            document.removeEventListener('mousemove', onMouseMove);
+                            document.removeEventListener('mouseup', onMouseUp);
+                        }
+                        
+                        document.addEventListener('mousemove', onMouseMove);
+                        document.addEventListener('mouseup', onMouseUp);
+                    }
+                };
+            }
+            
+            board.appendChild(labelEl);
+                }
+
+                function editRelationLabel(lineId, n1, n2) {
+                    if (!relData.labels) relData.labels = [];
+                    let label = relData.labels.find(l => l.lineId === lineId);
+                    
+                    if (!label) {
+                        const midX = (n1.x + n2.x + 100) / 2;
+                        const midY = (n1.y + n2.y + 100) / 2;
+                        label = {lineId: lineId, text: "关系", x: midX, y: midY};
+                        relData.labels.push(label);
+                    }
+                    
+                    drawLines(); // 重新绘制，会创建可编辑的标签
+                }
+
+                function updateRelationLabels() {
+                    if (!relData.labels) return;
+                    
+                    document.querySelectorAll('.relation-label').forEach(labelEl => {
+                        const lineId = labelEl.getAttribute('data-line-id');
+                        const label = relData.labels.find(l => l.lineId === lineId);
+                        if (label) {
+                            labelEl.style.left = (label.x - 30) + 'px';
+                            labelEl.style.top = (label.y - 15) + 'px';
+                        }
+                    });
+                }
+
+                // 打开关系详情模态框
+                function openRelationDetails(lineId) {
+                    const line = relData.lines.find(l => l.id === lineId);
+                    if (!line) return;
+                    
+                    const fromNode = relData.nodes.find(n => n.id === line.from);
+                    const toNode = relData.nodes.find(n => n.id === line.to);
+                    
+                    if (!fromNode || !toNode) return;
+                    
+                    // 确保有关系详情对象
+                    if (!line.details) {
+                        line.details = { type: "未知", description: "", story: "" };
+                    }
+                    
+                    const modalContent = document.getElementById('relation-modal-content');
+                    modalContent.innerHTML = `
+                        <div class="relation-detail-item">
+                            <div class="relation-detail-label">关系双方</div>
+                            <div>${fromNode.name} ↔ ${toNode.name}</div>
+                        </div>
+                        
+                        <div class="relation-detail-item">
+                            <div class="relation-detail-label">关系类型</div>
+                            <div class="relation-detail-text" contenteditable="${appState.editing}" id="relation-type">${line.details.type}</div>
+                        </div>
+                        
+                        <div class="relation-detail-item">
+                            <div class="relation-detail-label">关系描述</div>
+                            <div class="relation-detail-text" contenteditable="${appState.editing}" id="relation-description">${line.details.description}</div>
+                        </div>
+                        
+                        <div class="relation-detail-item">
+                            <div class="relation-detail-label">人物小故事</div>
+                            <div class="relation-detail-text" contenteditable="${appState.editing}" id="relation-story">${line.details.story}</div>
+                        </div>
+                        
+                        ${appState.editing ? `
+                            <div style="margin-top: 20px; text-align: center;">
+                                <button class="add-btn" style="width: auto;" onclick="saveRelationDetails('${lineId}')">保存详情</button>
+                            </div>
+                        ` : ''}
+                    `;
+                    
+                    // 绑定输入事件
+                    if (appState.editing) {
+                        ['relation-type', 'relation-description', 'relation-story'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if (el) {
+                                el.addEventListener('input', () => {
+                                    line.details[id.replace('relation-', '')] = el.textContent;
+                                });
+                            }
+                        });
+                    }
+                    
+                    // 更新标签文本
+                    const label = relData.labels.find(l => l.lineId === lineId);
+                    if (label && line.details.type && line.details.type !== "未知") {
+                        label.text = line.details.type;
+                        const labelEl = document.querySelector(`.relation-label[data-line-id="${lineId}"]`);
+                        if (labelEl) {
+                            labelEl.textContent = line.details.type;
+                        }
+                    } 
+                    
+                    document.getElementById('relation-modal').classList.add('active');
+                }
+
+                function closeRelationModal() {
+                    document.getElementById('relation-modal').classList.remove('active');
+                }
+
+                function saveRelationDetails(lineId) {
+                    const line = relData.lines.find(l => l.id === lineId);
+                    if (!line) return;
+                    
+// 数据已经在输入时自动更新，这里只需要保存
+            saveData();
+            closeRelationModal();
+            
+            // 更新标签显示
+            const label = relData.labels.find(l => l.lineId === lineId);
+            if (label && line.details.type && line.details.type !== "未知") {
+                label.text = line.details.type;
+                const labelEl = document.querySelector(`.relation-label[data-line-id="${lineId}"]`);
+                if (labelEl) {
+                    labelEl.textContent = line.details.type;
+                }
+            }
+        }
+
+        window.addNode = function() {
+            const newNode = {
+                id: 'n' + Date.now(), 
+                x: 50 + Math.random() * 200, 
+                y: 50 + Math.random() * 200,
+                name: '新人', 
+                avatar: ''
+            };
+            relData.nodes.push(newNode);
+            createNodeDOM(newNode, document.getElementById('relation-board'));
+        };
+
+        window.removeNode = function(id) {
+            const idx = relData.nodes.findIndex(n => n.id === id);
+            if (idx > -1) {
+                relData.nodes.splice(idx, 1);
+                relData.lines = relData.lines.filter(l => l.from !== id && l.to !== id);
+                if (relData.labels) {
+                    relData.labels = relData.labels.filter(lbl => {
+                        const line = relData.lines.find(l => l.id === lbl.lineId);
+                        return line; // 只保留关联的标签
+                    });
+                }
+                document.getElementById('node-' + id).remove();
+                drawLines();
+            }
+        };
+
+        // --- 系统控制 ---
+        function switchSidebar(mode) {
+            saveCurrentPage();
+            appState.mode = mode;
+            currentCategory = 'all'; // 重置分类筛选
+            renderSidebar();
+            const list = mode === 'oc' ? db.ocs : db.worlds;
+            if (list.length > 0) loadItem(mode, list[0].id);
+            else document.getElementById('main-content').innerHTML = "<div style='text-align:center;padding:50px;'>暂无条目</div>";
+        }
+
+        function saveCurrentPage() {
+            if (!appState.currentId) return;
+            const container = document.getElementById('main-content');
+            const list = appState.mode === 'oc' ? db.ocs : db.worlds;
+            const item = list.find(i => i.id === appState.currentId);
+            if (item) item.html = container.innerHTML;
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            const dot = document.getElementById('status-light');
+            dot.style.boxShadow = "0 0 10px #fff";
+            setTimeout(() => dot.style.boxShadow = "0 0 5px #4caf50", 200);
+        }
+
+        function toggleEdit() {
+            appState.editing = !appState.editing;
+            const btn = document.getElementById('edit-btn');
+            if (appState.editing) {
+                btn.innerHTML = `<span>💾</span> 保存`;
+                btn.classList.add('active');
+                document.body.classList.add('editing');
+                enableEditDOM();
+                // 重新绘制关系图，显示可编辑状态
+                if (relData) drawLines();
+            } else {
+                btn.innerHTML = `<span>✏️</span> 修订`;
+                btn.classList.remove('active');
+                document.body.classList.remove('editing');
+                disableEditDOM();
+                saveCurrentPage();
+            }
+        }
+
+        function enableEditDOM() {
+            document.querySelectorAll('#main-content [contenteditable]').forEach(el => el.contentEditable = "true");
+            // 使关系标签可编辑
+            document.querySelectorAll('.relation-label').forEach(el => {
+                el.style.cursor = "move";
+            });
+        }
+        
+        function disableEditDOM() {
+            document.querySelectorAll('#main-content [contenteditable]').forEach(el => el.contentEditable = "false");
+            // 使关系标签不可编辑
+            document.querySelectorAll('.relation-label').forEach(el => {
+                el.style.cursor = "pointer";
+            });
+        }
+
+        window.switchTab = (id, btn) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+        };
+
+        window.addNewEntry = () => createItem(appState.mode);
+
+        window.addStoryItem = () => {
+            const con = document.getElementById('story-container');
+            con.insertAdjacentHTML('afterbegin', `
+                <div style="border-left:2px solid var(--gold); padding-left:20px; margin-bottom:30px;">
+                    <div class="delete-btn" onclick="this.parentElement.remove()">删除</div>
+                    <h3 contenteditable="true">新篇章</h3>
+                    <div contenteditable="true">点击输入内容...</div>
+                    <div class="story-img-container">
+                        
+                    </div>
+                </div>
+            `);
+        };
+
+        window.addGalleryImg = () => {
+            const con = document.getElementById('gallery-container');
+            con.insertAdjacentHTML('beforeend', `
+                <div class="gallery-img-container">
+                    <div class="delete-btn" onclick="this.parentElement.remove()">x</div>
+                    <img src="" class="editable-img" style="min-height:150px; background:#eee;" title="点击上传图片">
+                    <div contenteditable="true" style="text-align:center; padding:5px; font-size:0.9rem;">描述</div>
+                </div>
+            `);
+        };
+
+        window.addEventItem = () => {
+            const con = document.getElementById('events-container');
+            con.insertAdjacentHTML('beforeend', `
+                <div style="border-left:2px solid var(--vermilion); padding-left:20px; margin-bottom:20px;">
+                     <div class="delete-btn" onclick="this.parentElement.remove()">删除</div>
+                     <strong contenteditable="true">新事件</strong>
+                     <p contenteditable="true">描述...</p>
+                     <div class="event-img-container">
+                        
+                     </div>
+                </div>
+            `);
+        };
+
+        // --- 图片上传通用处理 ---
+        const fileInput = document.getElementById('image-upload-input');
+        let imgTarget = null;
+
+        // 全局代理点击 (最稳妥的方式)
+        document.body.addEventListener('click', e => {
+            // 1. 排除关系网节点内的图片（它们有自己的 mousedown/up 处理逻辑）
+            if (e.target.classList.contains('r-avatar')) return;
+
+            // 2. 处理其他所有 editable-img (留影壁、立绘、故事配图)
+            if (appState.editing && e.target.classList.contains('editable-img')) {
+                imgTarget = e.target;
+                fileInput.click();
+            }
+        });
+       
+        fileInput.onchange = e => {
+            if (e.target.files[0] && imgTarget) {
+                const reader = new FileReader();
+                reader.onload = evt => {
+                    imgTarget.src = evt.target.result;
+                    // 同步逻辑
+                    if (imgTarget.id === 'char-avatar') renderSidebar();
+                    if (imgTarget.classList.contains('r-avatar')) {
+                        const nodeEl = imgTarget.closest('.r-node');
+                        const nid = nodeEl.id.replace('node-', '');
+                        const node = relData.nodes.find(n => n.id == nid);
+                        if(node) node.avatar = evt.target.result;
+                    }
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+            fileInput.value = '';
+        };
+
+        window.hardReset = () => {
+            if (confirm("清空所有数据？")) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        };
+
+        // 绑定全局图片点击事件
+        function bindGlobalImageClick() {
+            // 每次重新加载内容后，必须重新绑定
+            document.querySelectorAll('.editable-img').forEach(img => {
+                img.onclick = (e) => {
+                    if (appState.editing) {
+                        imgTarget = e.target;
+                        fileInput.click();
+                    }
+                };
+            });
+        }
+
+        // 页面加载完成后隐藏加载动画
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
